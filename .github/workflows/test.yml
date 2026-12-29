@@ -1,0 +1,47 @@
+name: test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  redmine:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { redmine: 5.1-stable, ruby: '3.2' }
+          - { redmine: 6.1-stable, ruby: '3.3' }
+          - { redmine: 7.0-stable, ruby: '3.4' }
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: redmine/redmine, ref: '${{ matrix.redmine }}', path: redmine }
+      - uses: actions/checkout@v4
+        with: { path: redmine/plugins/redmine_software_cost }
+      - run: |
+          printf 'test:\n  adapter: sqlite3\n  database: db/test.sqlite3\n' > redmine/config/database.yml
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '${{ matrix.ruby }}', bundler-cache: true, working-directory: redmine }
+      - name: prepare
+        working-directory: redmine
+        run: |
+          bundle exec rake generate_secret_token db:migrate
+          bundle exec rake redmine:load_default_data REDMINE_LANG=en
+      - name: tests
+        working-directory: redmine
+        run: bundle exec rake redmine:plugins:test NAME=redmine_software_cost
+      - name: a real page, with the live answer
+        working-directory: redmine
+        run: |
+          cat > show.rb <<'R'
+          include ApplicationHelper
+          v = ActionView::Base.with_empty_template_cache.new(ActionView::LookupContext.new([]), {}, ApplicationController.new)
+          v.extend ApplicationHelper
+          v.extend Redmine::WikiFormatting::Macros::Definitions
+          v.extend ERB::Util
+          html = v.textilizable("{{software_cost(calendly, people=10)}}\n\n{{software_cost(calendly, zoho, people=3)}}")
+          puts html
+          abort 'no price' unless html.include?('Calendly: ')
+          R
+          bundle exec rails runner show.rb
