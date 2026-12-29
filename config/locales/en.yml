@@ -1,0 +1,12 @@
+en:
+  software_cost_people:
+    one: "1 person"
+    other: "%{count} people"
+  software_cost_tool: Tool
+  software_cost_plan: Plan
+  software_cost_source: Price from
+  software_cost_seen: "seen %{day}"
+  software_cost_worked_out: how it adds up
+  software_cost_several: "%{name} is the name of several tools, use one of: %{tools}"
+  software_cost_unknown: "%{name}: not known at skiptherest.com"
+  software_cost_no_answer: "%{name}: skiptherest.com gives no answer now"

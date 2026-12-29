@@ -1,0 +1,12 @@
+nl:
+  software_cost_people:
+    one: "1 persoon"
+    other: "%{count} mensen"
+  software_cost_tool: Programma
+  software_cost_plan: Abonnement
+  software_cost_source: Prijs van
+  software_cost_seen: "gezien op %{day}"
+  software_cost_worked_out: hoe het optelt
+  software_cost_several: "%{name} is de naam van meer programma's, kies uit: %{tools}"
+  software_cost_unknown: "%{name}: niet bekend bij skiptherest.com"
+  software_cost_no_answer: "%{name}: skiptherest.com geeft nu geen antwoord"
